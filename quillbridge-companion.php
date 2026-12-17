@@ -1,44 +1,44 @@
 <?php
 /**
- * Plugin Name: QuillPress Companion
+ * Plugin Name: QuillBridge Companion
  * Plugin URI: https://github.com/arunpd/quillpress-companion
  * Description: Adds "Edit in QuillPress" and "New Story in QuillPress" shortcuts to WordPress Admin plus 1-click sign-in support for the native QuillPress macOS writing studio.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Requires at least: 5.6
  * Requires PHP: 7.4
  * Author: Arun Prabhudesai
  * Author URI: https://wpoid.com/quillpress-pro/
  * License: GPLv2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain: quillpress-companion
+ * Text Domain: quillbridge-companion
  *
- * @package QuillPress_Companion
+ * @package QuillBridge_Companion
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'QUILLPRESS_COMPANION_VERSION', '1.0.0' );
-define( 'QUILLPRESS_COMPANION_APP_ID', '7c4e9b2a-3f81-4d90-a52e-91b7c3e4f201' );
-define( 'QUILLPRESS_COMPANION_OPTION', 'quillpress_companion_options' );
+define( 'QUILLBRIDGE_COMPANION_VERSION', '1.0.1' );
+define( 'QUILLBRIDGE_COMPANION_APP_ID', '7c4e9b2a-3f81-4d90-a52e-91b7c3e4f201' );
+define( 'QUILLBRIDGE_COMPANION_OPTION', 'quillbridge_companion_options' );
 
 /**
- * Main plugin class for QuillPress Companion.
+ * Main plugin class for QuillBridge Companion.
  */
-final class QuillPress_Companion {
+final class QuillBridge_Companion {
 
 	/**
 	 * Singleton instance.
 	 *
-	 * @var QuillPress_Companion|null
+	 * @var QuillBridge_Companion|null
 	 */
 	private static $instance = null;
 
 	/**
 	 * Returns the singleton instance.
 	 *
-	 * @return QuillPress_Companion
+	 * @return QuillBridge_Companion
 	 */
 	public static function instance() {
 		if ( null === self::$instance ) {
@@ -79,7 +79,7 @@ final class QuillPress_Companion {
 	 * @return array<string, int>
 	 */
 	public function get_options() {
-		$saved = get_option( QUILLPRESS_COMPANION_OPTION, array() );
+		$saved = get_option( QUILLBRIDGE_COMPANION_OPTION, array() );
 		if ( ! is_array( $saved ) ) {
 			$saved = array();
 		}
@@ -130,7 +130,7 @@ final class QuillPress_Companion {
 		return add_query_arg(
 			array(
 				'app_name'    => 'QuillPress',
-				'app_id'      => QUILLPRESS_COMPANION_APP_ID,
+				'app_id'      => QUILLBRIDGE_COMPANION_APP_ID,
 				'success_url' => 'quillpress://wp-callback',
 			),
 			admin_url( 'authorize-application.php' )
@@ -164,16 +164,16 @@ final class QuillPress_Companion {
 		}
 
 		if ( $post_id > 0 && current_user_can( 'edit_post', $post_id ) ) {
-			$primary_title = esc_html__( 'Edit in QuillPress', 'quillpress-companion' );
+			$primary_title = esc_html__( 'Edit in QuillPress', 'quillbridge-companion' );
 			$primary_href  = esc_url( $this->build_deep_link( 'open', $post_id ), array( 'quillpress', 'https', 'http' ) );
 		} else {
-			$primary_title = esc_html__( 'New Story in QuillPress', 'quillpress-companion' );
+			$primary_title = esc_html__( 'New Story in QuillPress', 'quillbridge-companion' );
 			$primary_href  = esc_url( $this->build_deep_link( 'new' ), array( 'quillpress', 'https', 'http' ) );
 		}
 
 		$wp_admin_bar->add_node(
 			array(
-				'id'    => 'quillpress-companion',
+				'id'    => 'quillbridge-companion',
 				'title' => $primary_title,
 				'href'  => $primary_href,
 			)
@@ -181,28 +181,28 @@ final class QuillPress_Companion {
 
 		$wp_admin_bar->add_node(
 			array(
-				'id'     => 'quillpress-new',
-				'parent' => 'quillpress-companion',
-				'title'  => esc_html__( 'New Story in QuillPress', 'quillpress-companion' ),
+				'id'     => 'quillbridge-new',
+				'parent' => 'quillbridge-companion',
+				'title'  => esc_html__( 'New Story in QuillPress', 'quillbridge-companion' ),
 				'href'   => esc_url( $this->build_deep_link( 'new' ), array( 'quillpress', 'https', 'http' ) ),
 			)
 		);
 
 		$wp_admin_bar->add_node(
 			array(
-				'id'     => 'quillpress-connect',
-				'parent' => 'quillpress-companion',
-				'title'  => esc_html__( '1-Click Browser Connect', 'quillpress-companion' ),
+				'id'     => 'quillbridge-connect',
+				'parent' => 'quillbridge-companion',
+				'title'  => esc_html__( '1-Click Browser Connect', 'quillbridge-companion' ),
 				'href'   => esc_url( $this->build_browser_auth_url() ),
 			)
 		);
 
 		$wp_admin_bar->add_node(
 			array(
-				'id'     => 'quillpress-settings',
-				'parent' => 'quillpress-companion',
-				'title'  => esc_html__( 'QuillPress Settings', 'quillpress-companion' ),
-				'href'   => esc_url( admin_url( 'options-general.php?page=quillpress-companion' ) ),
+				'id'     => 'quillbridge-settings',
+				'parent' => 'quillbridge-companion',
+				'title'  => esc_html__( 'QuillBridge Settings', 'quillbridge-companion' ),
+				'href'   => esc_url( admin_url( 'options-general.php?page=quillbridge-companion' ) ),
 			)
 		);
 	}
@@ -223,11 +223,11 @@ final class QuillPress_Companion {
 			return $actions;
 		}
 
-		$href                       = esc_url( $this->build_deep_link( 'open', $post->ID ), array( 'quillpress', 'https', 'http' ) );
-		$actions['quillpress_edit'] = sprintf(
+		$href                          = esc_url( $this->build_deep_link( 'open', $post->ID ), array( 'quillpress', 'https', 'http' ) );
+		$actions['quillbridge_edit'] = sprintf(
 			'<a href="%s">%s</a>',
 			$href,
-			esc_html__( 'Edit in QuillPress', 'quillpress-companion' )
+			esc_html__( 'Edit in QuillPress', 'quillbridge-companion' )
 		);
 
 		return $actions;
@@ -240,25 +240,25 @@ final class QuillPress_Companion {
 	 * @return array<int, string>
 	 */
 	public function add_plugin_action_link( $links ) {
-		$settings_url  = esc_url( admin_url( 'options-general.php?page=quillpress-companion' ) );
+		$settings_url  = esc_url( admin_url( 'options-general.php?page=quillbridge-companion' ) );
 		$settings_link = sprintf(
 			'<a href="%s">%s</a>',
 			$settings_url,
-			esc_html__( 'Settings', 'quillpress-companion' )
+			esc_html__( 'Settings', 'quillbridge-companion' )
 		);
 		array_unshift( $links, $settings_link );
 		return $links;
 	}
 
 	/**
-	 * Registers the Settings -> QuillPress admin page.
+	 * Registers the Settings -> QuillBridge admin page.
 	 */
 	public function register_settings_page() {
 		add_options_page(
-			esc_html__( 'QuillPress Companion', 'quillpress-companion' ),
-			esc_html__( 'QuillPress', 'quillpress-companion' ),
+			esc_html__( 'QuillBridge Companion', 'quillbridge-companion' ),
+			esc_html__( 'QuillBridge', 'quillbridge-companion' ),
 			'edit_posts',
-			'quillpress-companion',
+			'quillbridge-companion',
 			array( $this, 'render_settings_page' )
 		);
 	}
@@ -268,8 +268,8 @@ final class QuillPress_Companion {
 	 */
 	public function register_settings() {
 		register_setting(
-			'quillpress_companion_group',
-			QUILLPRESS_COMPANION_OPTION,
+			'quillbridge_companion_group',
+			QUILLBRIDGE_COMPANION_OPTION,
 			array(
 				'type'              => 'array',
 				'sanitize_callback' => array( $this, 'sanitize_options' ),
@@ -279,7 +279,7 @@ final class QuillPress_Companion {
 	}
 
 	/**
-	 * Renders the Settings -> QuillPress screen using native WordPress Admin UI.
+	 * Renders the Settings -> QuillBridge screen using native WordPress Admin UI.
 	 */
 	public function render_settings_page() {
 		if ( ! current_user_can( 'edit_posts' ) ) {
@@ -294,44 +294,44 @@ final class QuillPress_Companion {
 		$open_url          = $this->build_deep_link( 'new' );
 		?>
 		<div class="wrap">
-			<h1><?php echo esc_html__( 'QuillPress Companion', 'quillpress-companion' ); ?></h1>
-			<p><?php echo esc_html__( 'Connect your WordPress site to the native QuillPress macOS writing studio with 1-click browser authorization and Admin bar shortcuts.', 'quillpress-companion' ); ?></p>
+			<h1><?php echo esc_html__( 'QuillBridge Companion', 'quillbridge-companion' ); ?></h1>
+			<p><?php echo esc_html__( 'Connect your WordPress site to the native QuillPress macOS writing studio with 1-click browser authorization and Admin bar shortcuts.', 'quillbridge-companion' ); ?></p>
 
-			<h2><?php echo esc_html__( 'Connect This Site to QuillPress', 'quillpress-companion' ); ?></h2>
+			<h2><?php echo esc_html__( 'Connect This Site to QuillPress', 'quillbridge-companion' ); ?></h2>
 			<p>
 				<a class="button button-primary" href="<?php echo esc_url( $connect_url ); ?>">
-					<?php echo esc_html__( 'Connect in 1 Click', 'quillpress-companion' ); ?>
+					<?php echo esc_html__( 'Connect in 1 Click', 'quillbridge-companion' ); ?>
 				</a>
 				<a class="button button-secondary" href="<?php echo esc_url( $open_url, array( 'quillpress', 'https', 'http' ) ); ?>">
-					<?php echo esc_html__( 'Open QuillPress', 'quillpress-companion' ); ?>
+					<?php echo esc_html__( 'Open QuillPress', 'quillbridge-companion' ); ?>
 				</a>
 			</p>
 
 			<table class="widefat striped" style="max-width: 720px; margin-top: 16px;">
 				<thead>
 					<tr>
-						<th><?php echo esc_html__( 'Connection Check', 'quillpress-companion' ); ?></th>
-						<th><?php echo esc_html__( 'Status', 'quillpress-companion' ); ?></th>
+						<th><?php echo esc_html__( 'Connection Check', 'quillbridge-companion' ); ?></th>
+						<th><?php echo esc_html__( 'Status', 'quillbridge-companion' ); ?></th>
 					</tr>
 				</thead>
 				<tbody>
 					<tr>
-						<td><strong><?php echo esc_html__( 'HTTPS Enabled', 'quillpress-companion' ); ?></strong></td>
-						<td><?php echo $is_https ? esc_html__( 'Ready (HTTPS active)', 'quillpress-companion' ) : esc_html__( 'Warning: HTTPS is required for production REST Application Passwords', 'quillpress-companion' ); ?></td>
+						<td><strong><?php echo esc_html__( 'HTTPS Enabled', 'quillbridge-companion' ); ?></strong></td>
+						<td><?php echo $is_https ? esc_html__( 'Ready (HTTPS active)', 'quillbridge-companion' ) : esc_html__( 'Warning: HTTPS is required for production REST Application Passwords', 'quillbridge-companion' ); ?></td>
 					</tr>
 					<tr>
-						<td><strong><?php echo esc_html__( 'WordPress REST API', 'quillpress-companion' ); ?></strong></td>
+						<td><strong><?php echo esc_html__( 'WordPress REST API', 'quillbridge-companion' ); ?></strong></td>
 						<td><code><?php echo esc_html( $rest_endpoint_url ); ?></code></td>
 					</tr>
 					<tr>
-						<td><strong><?php echo esc_html__( 'Application Passwords', 'quillpress-companion' ); ?></strong></td>
-						<td><?php echo $app_passwords_ok ? esc_html__( 'Available', 'quillpress-companion' ) : esc_html__( 'Disabled on this site (enable Application Passwords or HTTPS)', 'quillpress-companion' ); ?></td>
+						<td><strong><?php echo esc_html__( 'Application Passwords', 'quillbridge-companion' ); ?></strong></td>
+						<td><?php echo $app_passwords_ok ? esc_html__( 'Available', 'quillbridge-companion' ) : esc_html__( 'Disabled on this site (enable Application Passwords or HTTPS)', 'quillbridge-companion' ); ?></td>
 					</tr>
 					<tr>
-						<td><strong><?php echo esc_html__( 'Free MIT macOS App', 'quillpress-companion' ); ?></strong></td>
+						<td><strong><?php echo esc_html__( 'Free MIT macOS App', 'quillbridge-companion' ); ?></strong></td>
 						<td>
 							<a href="<?php echo esc_url( 'https://github.com/arunpd/quillpress' ); ?>" target="_blank" rel="noopener noreferrer">
-								<?php echo esc_html__( 'Download QuillPress Core (MIT)', 'quillpress-companion' ); ?>
+								<?php echo esc_html__( 'Download QuillPress Core (MIT)', 'quillbridge-companion' ); ?>
 							</a>
 							<br />
 							<code>brew install --cask arunpd/tap/quillpress</code>
@@ -342,34 +342,34 @@ final class QuillPress_Companion {
 
 			<?php if ( current_user_can( 'manage_options' ) ) : ?>
 				<hr style="margin: 24px 0;" />
-				<h2><?php echo esc_html__( 'Companion Settings', 'quillpress-companion' ); ?></h2>
+				<h2><?php echo esc_html__( 'Companion Settings', 'quillbridge-companion' ); ?></h2>
 				<form method="post" action="options.php">
-					<?php settings_fields( 'quillpress_companion_group' ); ?>
+					<?php settings_fields( 'quillbridge_companion_group' ); ?>
 					<table class="form-table" role="presentation">
 						<tr>
-							<th scope="row"><?php echo esc_html__( 'Admin Bar Shortcuts', 'quillpress-companion' ); ?></th>
+							<th scope="row"><?php echo esc_html__( 'Admin Bar Shortcuts', 'quillbridge-companion' ); ?></th>
 							<td>
-								<label for="quillpress_show_admin_bar">
-									<input type="checkbox" id="quillpress_show_admin_bar" name="<?php echo esc_attr( QUILLPRESS_COMPANION_OPTION ); ?>[show_admin_bar]" value="1" <?php checked( 1, (int) $options['show_admin_bar'] ); ?> />
-									<?php echo esc_html__( 'Show "Edit in QuillPress" and "New Story in QuillPress" in the WordPress Admin Bar', 'quillpress-companion' ); ?>
+								<label for="quillbridge_show_admin_bar">
+									<input type="checkbox" id="quillbridge_show_admin_bar" name="<?php echo esc_attr( QUILLBRIDGE_COMPANION_OPTION ); ?>[show_admin_bar]" value="1" <?php checked( 1, (int) $options['show_admin_bar'] ); ?> />
+									<?php echo esc_html__( 'Show "Edit in QuillPress" and "New Story in QuillPress" in the WordPress Admin Bar', 'quillbridge-companion' ); ?>
 								</label>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><?php echo esc_html__( 'Post & Page Row Actions', 'quillpress-companion' ); ?></th>
+							<th scope="row"><?php echo esc_html__( 'Post & Page Row Actions', 'quillbridge-companion' ); ?></th>
 							<td>
-								<label for="quillpress_show_row_actions">
-									<input type="checkbox" id="quillpress_show_row_actions" name="<?php echo esc_attr( QUILLPRESS_COMPANION_OPTION ); ?>[show_row_actions]" value="1" <?php checked( 1, (int) $options['show_row_actions'] ); ?> />
-									<?php echo esc_html__( 'Show "Edit in QuillPress" hover link on Posts and Pages lists', 'quillpress-companion' ); ?>
+								<label for="quillbridge_show_row_actions">
+									<input type="checkbox" id="quillbridge_show_row_actions" name="<?php echo esc_attr( QUILLBRIDGE_COMPANION_OPTION ); ?>[show_row_actions]" value="1" <?php checked( 1, (int) $options['show_row_actions'] ); ?> />
+									<?php echo esc_html__( 'Show "Edit in QuillPress" hover link on Posts and Pages lists', 'quillbridge-companion' ); ?>
 								</label>
 							</td>
 						</tr>
 						<tr>
-							<th scope="row"><?php echo esc_html__( 'Direct REST Sign-In', 'quillpress-companion' ); ?></th>
+							<th scope="row"><?php echo esc_html__( 'Direct REST Sign-In', 'quillbridge-companion' ); ?></th>
 							<td>
-								<label for="quillpress_enable_direct_login">
-									<input type="checkbox" id="quillpress_enable_direct_login" name="<?php echo esc_attr( QUILLPRESS_COMPANION_OPTION ); ?>[enable_direct_login]" value="1" <?php checked( 1, (int) $options['enable_direct_login'] ); ?> />
-									<?php echo esc_html__( 'Allow HTTPS POST /wp-json/quillpress/v1/login to exchange valid credentials for a scoped Application Password', 'quillpress-companion' ); ?>
+								<label for="quillbridge_enable_direct_login">
+									<input type="checkbox" id="quillbridge_enable_direct_login" name="<?php echo esc_attr( QUILLBRIDGE_COMPANION_OPTION ); ?>[enable_direct_login]" value="1" <?php checked( 1, (int) $options['enable_direct_login'] ); ?> />
+									<?php echo esc_html__( 'Allow HTTPS POST /wp-json/quillpress/v1/login to exchange valid credentials for a scoped Application Password', 'quillbridge-companion' ); ?>
 								</label>
 							</td>
 						</tr>
@@ -382,7 +382,7 @@ final class QuillPress_Companion {
 	}
 
 	/**
-	 * Registers REST API endpoints under namespace quillpress/v1.
+	 * Registers REST API endpoints under namespace quillpress/v1 for compatibility with QuillPress macOS clients.
 	 */
 	public function register_rest_routes() {
 		register_rest_route(
@@ -395,6 +395,7 @@ final class QuillPress_Companion {
 			)
 		);
 
+		// Intentionally public credential-exchange endpoint; handle_login_request() enforces HTTPS, rate limiting, wp_authenticate(), edit_posts, and create_app_password.
 		register_rest_route(
 			'quillpress/v1',
 			'/login',
@@ -432,8 +433,8 @@ final class QuillPress_Companion {
 		$options = $this->get_options();
 		return rest_ensure_response(
 			array(
-				'plugin'                  => 'quillpress-companion',
-				'version'                 => QUILLPRESS_COMPANION_VERSION,
+				'plugin'                  => 'quillbridge-companion',
+				'version'                 => QUILLBRIDGE_COMPANION_VERSION,
 				'app_passwords_available' => function_exists( 'wp_is_application_passwords_available' ) && wp_is_application_passwords_available(),
 				'direct_login_enabled'    => ! empty( $options['enable_direct_login'] ),
 				'is_ssl'                  => is_ssl(),
@@ -464,8 +465,8 @@ final class QuillPress_Companion {
 		$options = $this->get_options();
 		if ( empty( $options['enable_direct_login'] ) ) {
 			return new WP_Error(
-				'quillpress_login_disabled',
-				__( 'Direct QuillPress login is disabled by the site administrator.', 'quillpress-companion' ),
+				'quillbridge_login_disabled',
+				__( 'Direct QuillPress login is disabled by the site administrator.', 'quillbridge-companion' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -473,8 +474,8 @@ final class QuillPress_Companion {
 		$is_local = function_exists( 'wp_get_environment_type' ) && 'local' === wp_get_environment_type();
 		if ( ! is_ssl() && ! $is_local ) {
 			return new WP_Error(
-				'quillpress_https_required',
-				__( 'HTTPS is required for direct QuillPress authentication.', 'quillpress-companion' ),
+				'quillbridge_https_required',
+				__( 'HTTPS is required for direct QuillPress authentication.', 'quillbridge-companion' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -484,8 +485,8 @@ final class QuillPress_Companion {
 			|| ! class_exists( 'WP_Application_Passwords' )
 		) {
 			return new WP_Error(
-				'quillpress_app_passwords_unavailable',
-				__( 'WordPress Application Passwords are not available on this site.', 'quillpress-companion' ),
+				'quillbridge_app_passwords_unavailable',
+				__( 'WordPress Application Passwords are not available on this site.', 'quillbridge-companion' ),
 				array( 'status' => 501 )
 			);
 		}
@@ -497,12 +498,12 @@ final class QuillPress_Companion {
 			$device_name = 'QuillPress';
 		}
 
-		$rate_key = 'quillpress_rl_' . md5( $this->get_client_ip() . '|' . strtolower( $username ) );
+		$rate_key = 'quillbridge_rl_' . md5( $this->get_client_ip() . '|' . strtolower( $username ) );
 		$failures = (int) get_transient( $rate_key );
 		if ( $failures >= 5 ) {
 			return new WP_Error(
-				'quillpress_rate_limited',
-				__( 'Too many failed sign-in attempts. Please wait 15 minutes before trying again.', 'quillpress-companion' ),
+				'quillbridge_rate_limited',
+				__( 'Too many failed sign-in attempts. Please wait 15 minutes before trying again.', 'quillbridge-companion' ),
 				array( 'status' => 429 )
 			);
 		}
@@ -511,16 +512,19 @@ final class QuillPress_Companion {
 		if ( is_wp_error( $user ) || ! ( $user instanceof WP_User ) ) {
 			set_transient( $rate_key, $failures + 1, 15 * MINUTE_IN_SECONDS );
 			return new WP_Error(
-				'quillpress_invalid_credentials',
-				__( 'Invalid WordPress username or password.', 'quillpress-companion' ),
+				'quillbridge_invalid_credentials',
+				__( 'Invalid WordPress username or password.', 'quillbridge-companion' ),
 				array( 'status' => 401 )
 			);
 		}
 
-		if ( ! user_can( $user, 'edit_posts' ) || ! wp_is_application_passwords_available_for_user( $user ) ) {
+		if ( ! user_can( $user, 'edit_posts' )
+			|| ! user_can( $user, 'create_app_password', $user->ID )
+			|| ! wp_is_application_passwords_available_for_user( $user )
+		) {
 			return new WP_Error(
-				'quillpress_insufficient_permissions',
-				__( 'Your account does not have permission to edit posts or create Application Passwords.', 'quillpress-companion' ),
+				'quillbridge_insufficient_permissions',
+				__( 'Your account does not have permission to edit posts or create Application Passwords.', 'quillbridge-companion' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -529,14 +533,14 @@ final class QuillPress_Companion {
 			$user->ID,
 			array(
 				'name'   => substr( $device_name, 0, 80 ),
-				'app_id' => QUILLPRESS_COMPANION_APP_ID,
+				'app_id' => QUILLBRIDGE_COMPANION_APP_ID,
 			)
 		);
 
 		if ( is_wp_error( $created ) || ! is_array( $created ) || empty( $created[0] ) ) {
 			return new WP_Error(
-				'quillpress_token_creation_failed',
-				__( 'Could not create a WordPress Application Password for QuillPress.', 'quillpress-companion' ),
+				'quillbridge_token_creation_failed',
+				__( 'Could not create a WordPress Application Password for QuillPress.', 'quillbridge-companion' ),
 				array( 'status' => 500 )
 			);
 		}
@@ -555,4 +559,4 @@ final class QuillPress_Companion {
 	}
 }
 
-QuillPress_Companion::instance();
+QuillBridge_Companion::instance();
